@@ -1,0 +1,133 @@
+# Comment
+这篇日记是我通过了解2026年5月底的市场后的一些思考。写于2026.5.24。
+我发现我的环境科学学历使得我并不被市场所需求。我没有合适办法参与到感兴趣的AI的市场中来，所以只能把这些想法写在几个平台上了。我时不时会有这些想法，可是想法是最不重要的，重要的是实现出来。
+如果这些idea是可行的，我建议立即实践。这似乎确实是可行的一个策略。并且基于现有的技术已经可以实现。
+我明年就要博士毕业失业了。我得忙着去找实习和生活battle了。
+我好迷茫。祝我好运~
+
+
+Author：Ziran
+
+//Review
+Anent Skill在2026年5月已经能够批量化的生产。目前AI从业者大量的创造Skills。
+最初的skill是由人工手动编写的Prompt与参考脚本集合。之后是Prompt与可执行脚本集合。
+由于Skill的在后来，诞生了用于编写skill的skill。skill-creator。
+在如下一个个人AI从业者创建的网站中，可以找到20w+的skills
+`https://skills.dp7575.com/`
+显然这个网站集合了大量的skill。这些skill部分是搬运的，大量是通过creator批量生成的。
+这也意味着手写skill这个技能本身已经被自动化生成skill取代。
+
+//Prediction
+根据我当前的认知，如果没有更重大的技术革新的情境下，AI agent skill本身应当朝着精细化、本地化的方向发展。
+具体有如下发展阶段：
+1.Skill本地大量部署，每一个PC中的skills变得越来越多，存在冗余。大量纯提示词skill被创建。这导致即使使用了skill.md的metadata进行，每一次读取计算机中部署的skills头部仍然需要花费大量的token。
+此时出现两个分支：
+2-1.Skill将像R语言包一样迅速发展。出现专一、通用型的Skill成为主流，大量低质量skill将淘汰。skill的lisence将统一，学术圈从Prompt阶段向skill阶段过渡。此时大量被验证的skill被公开引用。此时，高集成度的，可以解决LLM易错问题的skill将得到验证。
+2-2.（重点）
+本地小模型（类似于GPT-1体量的早期模型）大量部署在本地。其作为中间层级，专门用于解决“自然语言识别”与“选择什么skill”的方式。除非人为设置，用以解决1中提到的高消耗token情景（token消耗由于大量
+
+//Stratgy to 2.2
+在2-2的情境下，我提出一种策略，用来解决目前skills数量多，但同质化高，质量差，集成低的问题。
+这个问题导致每个人都部署了非常多的skill，进行每一次人机交互时仍然会产生大量token消耗。
+具体模式：
+将早期的gpt-1级别的“小模型”部署在计算机硬件或作为内置软件，作为本地中间层，专门完成如下的任务：
+1.人类自然语言的识别与解读、充分理解人类需求。例如：生成pdf
+2.阅读本地文件部署的所有skill的metadata，选择需要激活，或者调用skill列表（至少大幅缩小范围），确保在本地与互联网部署的大模型交互时，互联网大模型不会读取全部的skill metadata信息，大幅度节约token。
+在系统提示词中确定最高优先级的skill，最高优先级的skill中将指定部分skill作为基础skill（类似于R语言中的base、stat包，或python中的sys与os模块），确保这些基础skill被调用，避免基础功能缺失导致错误。
+3.将人类的指令，根据skill拆分为一个个子任务，生成LLM最高效的指令（可能人类读不懂，但是作为中间层输出，与互联网大模型api交互，最大化节省token）
+4.将互联网大模型反馈的结果（文本、文件等）按照人类意图下载、归档。完成简单的成果归档操作。
+最终，信息流传递的过程可理解为：人类-本地小模型-成熟的互联网商业大模型（MCP/多模态、多工具）-返回本地小模型-人类的中间层信息
+
+//Discussion to Strategy
+问题1：本地部署的“小模型”（gpt-1级别的早期LLM）能否完成完成上述的指定任务？
+理论上可以。4个步骤中，整体的准确度与效率将会受限于本地小模型的性能。
+对于gpt-1级别的早期LLM，仅高度结构化或极简指令（如“生成PDF”）可以被处理。模糊、多步骤需求步骤（如带有子任务的场景：分析销售数据并生成可视化报告）的理解准确率可能非常低。
+本地skill被用于解决这个问题。由于自然语言识别是对于小型大模型最有挑战性的任务。因此这对于本地的skill质量与冗余度要求非常高。
+若本地技能的元数据（metadata）高度结构化且标签清晰（如明确标注“文件处理类：支持PDF/Excel”），本地部署的“小模型”可通过关键词匹配实现较高准确度的筛选。但若元数据描述模糊（如“处理文档”），其筛选错误率会极高，这会增加后续大模型的纠错成本。
+我猜测：如果该策略在实现为实例时，出现了问题，其最大概率将出现在第一步，即人类意图理解受限。
+
+问题2：本地集成基础skill，对本地计算机运行的性能有什么影响？
+通过预置轻量级专用工具（如：文件读写、环境变量、正则表达式规范、正则匹配意图分类器、文件类型识别、自然语言识别等模块），可提升“小模型”的响应速度，同时降低其推理负担。例如：
+语义理解任务交由规则引擎处理，仅将模糊指令转发给“小模型”。文件路径解析直接调用本地API，避免模型重复计算。
+通过skill将overwheleming task转化为规则判断，从而大幅提升“自然语言-意图识别”这一过程的准确度。
+我认为该策略的关键是：避免让小模型承担超出其能力的任务（如复杂逻辑推理），否则会因反复重试导致资源浪费。
+
+问题3：这种【人类-本地小模型-互联网大模型（MCP/多模态、多工具）-返回本地小模型-人类】的中间层信息交互策略，是否可以接近理论的最小消耗token（通过不断的扩展本地的skill而不是增大本地小模型的参数量）？
+理论上，通过巨大的skill冗余，可以达到理论的最小消耗token值。
+实际上，若小模型能精准筛选出1-2个必要技能（而非传递全部元数据），可减少80%以上的提示词长度。实测显示，在2天前（2026.05.22），Intel提出的SuperClaw的方案最高可降低70%云端Token消耗。
+这说明硬件上已经具备了本地小模型筛选的条件。通过部署定制化的（面向自然语言识别+意图判别）的小体量LLM，可以有效地将涉及skill metadata的文本处理留在本地。
+这样的优势在于：大幅度节约token，确保隐私性，skill版本可控。
+
+问题4：如果将“小模型”进行硬件级部署（或系统级）而非以软件形式部署，有什么优势与缺陷？
+优势：
+1.更高的文件、内存读写权限。同时权限可通过本地规则控制。安全性可控。
+2.文件系统直接内存访问，避免数据复制开销。
+3.任务调度优先级提升，响应延迟大幅下降。
+缺陷：
+1.这几乎放弃了“小模型”低成本升级的可能。这对于计算机商家来说是喜闻乐见的。不幸的是，对于消费者，自行对硬件级（或系统级）的本地LLM进行升级将更加困难。出于安全性考虑， “小模型”若部署于硬件级（或系统级），其不应当开放热升级的功能。
+2.“小模型”的缺陷，无法通过该方式解决。
+
+
+问题5：有什么可以大幅改进该策略的方法？
+用gpt-1只是为了构造一个“模型足够小”的背景。实际上，2026年，本地计算机可以部署更大规模的模型，尽管这些模型远远不及互联网商业模型的规模，但是结合高冗余的skill已经可以实现基本任务的高效率完成。作为中间层可以胜任。
+建议：改用现代7B级小模型（如Phi-3-mini）作为本地中间层，其推理能力显著优于GPT-1，且内存占用仍可控（约3GB FP16）
+
+
+问题6：前景是什么？
+这个策略相当于押宝了skill在后面长期的一段时间中，会成为AI这个大领域的一个标准化范式。一旦之后的发展没有按照这个假设来，实际上这个策略的可行性会降低。
+由于skill本身是markdown文档，是自带开源的。目前看来，由于skill生成的门槛非常低，将markdown做成闭源的商业模式并不可行。因此，我认为商业前景还是在硬件和token上。
+一、对于硬件：
+如果嵌入式的小型LLM能够集成到硬件，并通过闭源化处理，达成对于电脑整机的深度绑定，可以促进消费者的产品更新迭代。这对于拉动个人计算机的需求是可行的。
+同时，计算机厂家通过深度定制化基础skill包，深度高冗余的适配本地小型LLM，同时通过官方网站完成对新、较新机型、主流机型而非全机型的skill维护。也可以促进较老机型的消费者进行硬件或整机更新。
+二、对于MCP发展：
+当前LLM服务商仍然在卷内存，卷市场。如果这个策略可行且落地。那么大厂本身卷内存或硬件的收益将降低。LLM开发可以更加深入的融入MCP策略。尽可能使得一个大模型“能够专攻一个问题，而不是解决所有的问题”。
+此时，综合性质的大模型规模将减小，基于MCP的多模态细分将成为更加受到关注的方向。当前，MCP协议面临技能同质化严重、调用冗余度高的问题。本地中间层通过动态技能路由，将开发者关注点从“堆砌技能数量”转向“优化技能元数据设计”，推动行业从“接口标准化”升级到“意图-技能精准匹配”。
+三、对于注重私域的企业：
+企业将核心业务逻辑封装为本地技能（如CRM查询、库存管理），无需暴露底层数据即可开放AI接口。例如：零售企业可将“促销策略生成”设为本地技能，仅向云端传递脱敏后的用户分群标签。该模式使企业保留数据主权的同时参与AI生态，避免沦为大模型厂商的“数据管道”。
+
+
+# Trans_2_English (QWen)
+# Comment
+After analyzing late-May 2026 market trends, I jotted down these reflections on May 24, 2026.
+My Environmental Science degree leaves me uncompetitive in today’s job market. With no clear path into the AI sector I’m passionate about, I’m forced to share these ideas across scattered platforms. While insights like these surface occasionally, ideas alone are worthless—it’s execution that counts.
+If viable, these concepts demand immediate prototyping. Current technology already supports this approach.
+Ph.D. graduation looms next year, and unemployment follows. I’m scrambling to secure internships and survive the job hunt.
+I feel utterly lost. Pray for my luck.
+—Ziran
+// Retrospective
+By May 2026, AI Skills had entered mass production, driven by widespread creation from practitioners.
+Early Skills were handcrafted prompt-script bundles. They later evolved into prompt-executable script pairs.
+This spurred meta-tools like skill-creators—Skills designed to automate Skill generation.
+A practitioner-run site now hosts 200,000+ Skills:
+https://skills.dp7575.com/
+This repository aggregates both repurposed and bulk-generated Skills, signaling that manual Skill-writing is obsolete, superseded by automated pipelines.
+// Forecast
+Absent disruptive breakthroughs, AI agent Skills will evolve toward specialization and local optimization. Key phases:
+Redundant local proliferation: PCs accumulate excessive Skills, including low-value prompt-only variants. Reading metadata headers (via skill.md) incurs unsustainable token costs per interaction.
+Two divergent paths emerge:
+2-1. Maturation via curation: Skills mature like R packages—specialized, universal variants dominate; weak ones fade. Standardized licensing shifts academia from Prompts to Skills. Validated, error-resistant Skills gain academic traction.
+2-2. Critical pivot: GPT-1-scale "small models" deploy locally as intent-routing intermediaries, resolving token waste from metadata overload (unless manually overridden).
+// Strategy for Path 2-2
+To fix today’s Skill glut—redundant, low-quality, poorly integrated—deploy a GPT-1-tier small model locally as a dedicated middleware layer:
+Intent parsing: Accurately interpret natural language requests (e.g., "generate PDF").
+Metadata triage: Scan local Skill metadata to narrow active Skills to 1–2 candidates, slashing token use by >80% versus full-metadata transfers. Highest-priority Skills must include foundational modules (e.g., R’s base/stats or Python’s sys/os), preventing core-function gaps.
+Task decomposition: Split complex queries into Skill-optimized subcommands (machine-efficient, not human-readable).
+Result handling: Archive model outputs (files/text) per user intent.
+This creates an efficient pipeline: Human → Local small model → Cloud MCP model → Local small model → Human.
+// Strategy Validation
+Q1: Can GPT-1-scale models handle this?
+Yes, but narrowly. Structured commands (e.g., "generate PDF") work; ambiguous multi-step tasks (e.g., "analyze sales and visualize") fail often. Success hinges on highly structured Skill metadata (e.g., "File Processing: PDF/Excel only"). Vague labels (e.g., "process documents") cripple accuracy—intent parsing is the weakest link.
+Q2: Performance impact of local foundational Skills?
+Lightweight tools (regex classifiers, file APIs) offload work from the small model: rules handle semantics; APIs parse paths. This boosts speed and cuts errors—never task the small model with complex logic it can’t handle.
+Q3: Does this minimize token use theoretically?
+Practically, yes. Precise Skill filtering (1–2 candidates) slashes prompt length by >80%. Intel’s May 22, 2026, SuperClaw test cut cloud tokens by 70%, proving local metadata processing is viable. Benefits: token savings, privacy, and version control.
+Q4: Hardware vs. software deployment trade-offs?
+Pros: Direct memory access (no copy overhead), higher task priority, and secure permission control.
+Cons: Near-impossible user upgrades; security locks out hot-patching. Vendors profit, but users lose flexibility.
+Q5: How to improve?
+Forget GPT-1—it’s just a "small enough" placeholder. By 2026, modern 7B models (e.g., Phi-3-mini) fit locally (~3GB RAM), offering far stronger reasoning without bloating infrastructure.
+Q6: Long-term implications?
+This strategy hinges on Skills becoming AI’s enduring paradigm. If so:
+Hardware: Vendors will embed closed-source small LLMs into PCs, driving refresh cycles via Skill compatibility only for new models.
+MCP evolution: LLM vendors shift from "bigger models" to specialized MCP integrations. General models shrink; industry focus moves from "more Skills" to "smarter metadata for intent-Skill matching."
+Enterprise privacy: Firms keep core logic (e.g., CRM) local as Skills, sharing only anonymized data (e.g., user segments for promotions). This preserves data sovereignty—no longer mere "data pipelines" for cloud AI giants.
